@@ -1,23 +1,37 @@
-# Python Hello
+# StreamLoop · Predicción de cancelación
 
-The most basic boilerplate to start a Python project at 4Geeks is to start your very first Python project from scratch.
+![Banner de StreamLoop, análisis de predicción de cancelación](assets/streamloop-banner.png)
 
-## What to do next?
+Proyecto de aprendizaje automático para identificar clientes con riesgo de cancelar su suscripción. El análisis compara una regresión logística inicial con una búsqueda sistemática de hiperparámetros usando el dataset público de cancelación de telecomunicaciones de IBM.
 
-Open the `main.py` file and start writing your code.
+## Archivos
 
-Execute your code by typing the following command on your terminal:
+- [`streamloop_churn.ipynb`](streamloop_churn.ipynb) contiene la carga y preparación de los datos, el pipeline, las búsquedas y la evaluación final.
+- [`tuning_report.md`](tuning_report.md) resume las métricas, la configuración elegida y el intercambio entre cancelaciones detectadas y falsas alarmas.
+- `aprendiendo.md` ofrece una explicación introductoria en español. Está excluido de Git mediante `.gitignore`.
+
+## Requisitos
+
+Se necesita Python y las bibliotecas pandas, scikit-learn, SciPy y Jupyter. Puedes instalarlas con:
 
 ```bash
-$ python main.py
+python -m pip install pandas scikit-learn scipy jupyter
 ```
 
-You can create and include as many python files (a.k.a. modules) as you want using the import statements.
+Abre el notebook con:
 
-## Requirements
+```bash
+jupyter notebook streamloop_churn.ipynb
+```
 
-Make sure you have Python installed in your computer. We strongly recommend [installing Python through Pyenv ](https://4geeks.com/how-to/what-is-pyenv-and-how-to-install-pyenv) to avoid version conflicts in the future.
+El notebook descarga los datos directamente desde [IBM en GitHub](https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv). Necesitas conexión a internet para ejecutarlo.
 
-### Contributors
+## Método
 
-This template was built as part of the [4Geeks Python Resources](https://4geeks.com/technology/python) for learning at [4Geeks.com](https://4geeks.com) by [Alejandro Sanchez](https://twitter.com/alesanchezr) and [many other contributors](https://github.com/4GeeksAcademy/python-hello/graphs/contributors).
+1. Separa los datos en entrenamiento y test, con estratificación de la variable `Churn`.
+2. Procesa los valores numéricos y categóricos dentro de un pipeline para evitar filtraciones entre particiones.
+3. Mide una línea base y explora hiperparámetros con `RandomizedSearchCV`, seguida de `GridSearchCV`, usando validación cruzada de cinco folds.
+4. Optimiza F2, que da más peso al recall porque el objetivo de negocio prioriza detectar clientes que cancelan.
+5. Evalúa el test una vez para la línea base y una vez para el modelo ajustado.
+
+El informe documenta también la variación entre folds y las falsas alarmas generadas. La selección de F2 implica un intercambio entre detectar más cancelaciones y contactar a más clientes que finalmente no cancelan.

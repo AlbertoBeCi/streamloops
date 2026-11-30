@@ -1,23 +1,37 @@
-# Python Hello
+# StreamLoop · Predicción de cancelación
 
-El boilerplate más básico para comenzar un proyecto en Python en 4Geeks. Inicia tu primer proyecto en Python desde cero.
+![Banner de StreamLoop, análisis de predicción de cancelación](assets/streamloop-banner.png)
 
-## ¿Qué hacer a continuación?
+Proyecto de aprendizaje automático para identificar clientes con riesgo de cancelar su suscripción. El análisis compara una regresión logística inicial con una búsqueda sistemática de hiperparámetros usando el dataset público de cancelación de telecomunicaciones de IBM.
 
-Abre el archivo `main.py` y comienza a escribir tu código.
+## Archivos
 
-Ejecuta tu código escribiendo el siguiente comando en tu terminal:
-
-```bash
-$ python main.py
-```
-
-Puedes crear e incluir tantos archivos de Python (también conocidos como módulos) como desees utilizando las declaraciones de importación.
+- [`streamloop_churn.ipynb`](streamloop_churn.ipynb) contiene la carga y preparación de los datos, el pipeline, las búsquedas y la evaluación final.
+- [`tuning_report.md`](tuning_report.md) resume las métricas, la configuración elegida y el intercambio entre cancelaciones detectadas y falsas alarmas.
+- `aprendiendo.md` ofrece una explicación introductoria en español. Está excluido de Git mediante `.gitignore`.
 
 ## Requisitos
 
-Asegúrate de tener Python instalado en tu computadora. Te recomendamos encarecidamente [instalar Python a través de Pyenv](https://4geeks.com/es/how-to/que-es-pyenv-y-como-instalar-pyenv) para evitar conflictos de versiones en el futuro.
+Se necesita Python y las bibliotecas pandas, scikit-learn, SciPy y Jupyter. Puedes instalarlas con:
 
-### Contribuidores
+```bash
+python -m pip install pandas scikit-learn scipy jupyter
+```
 
-Esta plantilla fue creada como parte de los [Recursos de Python de 4Geeks](https://4geeks.com/es/technology/python) para el aprendizaje en [4Geeks.com](https://4geeks.com) por [Alejandro Sanchez](https://twitter.com/alesanchezr) y [muchos otros contribuyentes](https://github.com/4GeeksAcademy/python-hello/graphs/contributors).
+Abre el notebook con:
+
+```bash
+jupyter notebook streamloop_churn.ipynb
+```
+
+El notebook descarga los datos directamente desde [IBM en GitHub](https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv). Necesitas conexión a internet para ejecutarlo.
+
+## Método
+
+1. Separa los datos en entrenamiento y test, con estratificación de la variable `Churn`.
+2. Procesa los valores numéricos y categóricos dentro de un pipeline para evitar filtraciones entre particiones.
+3. Mide una línea base y explora hiperparámetros con `RandomizedSearchCV`, seguida de `GridSearchCV`, usando validación cruzada de cinco folds.
+4. Optimiza F2, que da más peso al recall porque el objetivo de negocio prioriza detectar clientes que cancelan.
+5. Evalúa el test una vez para la línea base y una vez para el modelo ajustado.
+
+El informe documenta también la variación entre folds y las falsas alarmas generadas. La selección de F2 implica un intercambio entre detectar más cancelaciones y contactar a más clientes que finalmente no cancelan.
